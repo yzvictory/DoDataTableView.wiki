@@ -1,8 +1,76 @@
-Welcome to the DoDataTableView wiki!
-# 企业表格组件
-## 支持设置标头及样式
-## 支持cell的样式
-# 使用如下
+`//
+//  ViewController.m
+//  DoDataTableDemo
+//
+//  Created by yz on 16/11/4.
+//  Copyright © 2016年 DeviceOne. All rights reserved.
+//
+
+#import "ViewController.h"
+#import "DoDataTableView.h"
+#import "DoColumnHeaderStyle.h"
+#import "DoSectionHeaderStyle.h"
+
+@interface ViewController ()<FdoFormScrollViewDelegate,FdoFormScrollViewDataSource>
+{
+    DoDataTableView *_formScrollView;
+    
+    NSMutableArray *_headerDataArray;
+    NSMutableArray *_rowDataArray;
+    
+    DoColumnHeaderStyle *_headerStyle;
+    DoSectionHeaderStyle *_rowStyle;
+    
+}
+
+@end
+
+@implementation ViewController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    _formScrollView = [[DoDataTableView alloc]initWithFrame:self.view.bounds];
+    [self.view addSubview:_formScrollView];
+    _formScrollView.fDelegate = self;
+    _formScrollView.fDataSource = self;
+    _formScrollView.isHeaderVisible = YES;
+    _formScrollView.backgroundColor = [UIColor lightGrayColor];
+    [self initColumnHeader];
+    [self initCell];
+    [self commonInit];
+    [_formScrollView reloadData];
+    // Do any additional setup after loading the view, typically from a nib.
+}
+-(void)initColumnHeader
+{
+    _headerDataArray = [NSMutableArray array];
+    for (int column = 0; column < 10; column ++) {
+        NSString *title = [NSString stringWithFormat:@"title%d",column];
+        [_headerDataArray addObject:title];
+    }
+}
+
+- (void)initCell
+{
+    _rowDataArray = [NSMutableArray arrayWithCapacity:2000];
+    for (int section = 0; section < 2000; section ++) {
+        NSMutableArray *columns = [NSMutableArray array];
+        for (int column = 0; column < 10; column ++) {
+            NSString *content = [NSString stringWithFormat:@"%d*%d",section,column];
+            [columns addObject:content];
+        }
+        [_rowDataArray addObject:columns];
+    }
+}
+- (void)commonInit
+{
+    NSDictionary *headerStyleDict = [NSDictionary dictionaryWithObjectsAndKeys:@"90",@"width",@"50",@"height",@"FFFFFF",@"bgColor",@"000000FF",@"fontColor",@"bold",@"fontStyle",@"normal",@"textFlag", @"20",@"fontSize",nil];
+    _headerStyle = [DoColumnHeaderStyle doHeaderStyleWithDict:headerStyleDict];
+    
+    NSDictionary *rowStyleDict = [NSDictionary dictionaryWithObjectsAndKeys:@"80",@"height",@[@"FF8800",@"00FF99"],@"bgColor",@"F0F0FF",@"fontColor",@"normal",@"fontStyle",@"underline",@"textFlag",@"22",@"fontSize",nil];
+    _rowStyle = [DoSectionHeaderStyle sectionHeaderStyle:rowStyleDict];
+}
+
 #pragma mark - 代理方法
 - (void)form:(DoDataTableView *)formScrollView didSelectCellAtIndexPath:(DoIndexPath *)indexPath
 {
@@ -105,3 +173,16 @@ Welcome to the DoDataTableView wiki!
     [cell setContent:content withHeaderStyle:_rowStyle];
     return cell;
 }
+#pragma mark - 私有方法
+- (void)fireEvent:(NSString *)eventName withParma:(DoIndexPath *)indexPath
+{
+    NSLog(@"section = %ld, column = %ld",(long)indexPath.section,(long)indexPath.column);
+}
+- (void)didReceiveMemoryWarning {
+    [super didReceiveMemoryWarning];
+    // Dispose of any resources that can be recreated.
+}
+
+
+@end
+`
